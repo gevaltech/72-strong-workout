@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>72 & Strong - Personal Workout Tracker</title>
+
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="72 & Strong">
+    <meta name="description" content="Evidence-based recovery workout plan for cancer survivors">
+
+    <!-- PWA Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='192' height='192' fill='%23667eea'><rect width='192' height='192' rx='20'/><text x='96' y='120' text-anchor='middle' font-size='80'>💪</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='192' height='192' fill='%23667eea'><rect width='192' height='192' rx='20'/><text x='96' y='120' text-anchor='middle' font-size='80'>💪</text></svg>">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="data:application/json,{
+        'name': '72 & Strong - Workout Tracker',
+        'short_name': '72 Strong',
+        'description': 'Evidence-based recovery workout plan',
+        'start_url': '/',
+        'display': 'standalone',
+        'background_color': '#ffffff',
+        'theme_color': '#667eea',
+        'orientation': 'portrait',
+        'icons': [
+            {
+                'src': 'data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'192\' height=\'192\' fill=\'%23667eea\'><rect width=\'192\' height=\'192\' rx=\'20\'/><text x=\'96\' y=\'120\' text-anchor=\'middle\' font-size=\'80\'>💪</text></svg>',
+                'sizes': '192x192',
+                'type': 'image/svg+xml'
+            },
+            {
+                'src': 'data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'512\' height=\'512\' fill=\'%23667eea\'><rect width=\'512\' height=\'512\' rx=\'50\'/><text x=\'256\' y=\'320\' text-anchor=\'middle\' font-size=\'200\'>💪</text></svg>',
+                'sizes': '512x512',
+                'type': 'image/svg+xml'
+            }
+        ]
+    }">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            min-height: 100vh;
+            background: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            position: sticky;
+            top: 74px;
+            z-index: 99;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            padding-bottom: 80px;
+        }
+
+        .workout-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .workout-title {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .exercise-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .exercise-item:last-child {
+            border-bottom: none;
+        }
+
+        .exercise-name {
+            font-weight: 500;
+            color: #333;
+            flex: 1;
+            font-size: 15px;
+        }
+
+        .exercise-details {
+            font-size: 12px;
+            color: #666;
+            text-align: right;
+            margin-right: 10px;
+        }
+
+        .log-button {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .log-button:active {
+            background: #1e7e34;
+            transform: scale(0.95);
+        }
+
+        .progress-section {
+            margin-top: 25px;
+        }
+
+        .progress-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 5px;
+        }
+
+        .week-indicator {
+            background: #667eea;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .safety-alert {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .safety-title {
+            font-weight: 600;
+            color: #856404;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .safety-text {
+            font-size: 14px;
+            color: #856404;
+            line-height: 1.4;
+        }
+
+        .video-link {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border: 1px solid #667eea;
+            border-radius: 15px;
+            transition: all 0.3s;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 15px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .save-btn:active {
+            background: #1e7e34;
+            transform: scale(0.98);
+        }
+
+        .install-banner {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: none;
+        }
+
+        .install-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 480px) {
+            .header {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+            .workout-card {
+                padding: 15px;
+            }
+
+            .tab {
+                padding: 12px 5px;
+                font-size: 12px;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>💪 72 & Strong</h1>
+            <p>Evidence-Based Recovery Workout Plan</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('schedule')">Schedule</button>
+            <button class="tab" onclick="showTab('log')">Log</button>
+            <button class="tab" onclick="showTab('progress')">Progress</button>
+            <button class="tab" onclick="showTab('safety')">Safety</button>
+        </div>
+
+        <div class="content">
+            <!-- Schedule Tab -->
+            <div id="schedule" class="tab-content active">
+                <div class="workout-card">
+                    <div class="workout-title">🔥 Monday - Upper Body Focus</div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Chest Press Machine</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Start: 30-50 lbs</div>
+                        <button class="log-button" onclick="logExercise('Chest Press')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Incline Chest Press</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Start: 25-40 lbs</div>
+                        <button class="log-button" onclick="logExercise('Incline Chest Press')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Seated Cable Row</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Start: 40-60 lbs</div>
+                        <button class="log-button" onclick="logExercise('Seated Cable Row')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Lat Pulldown</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Start: 40-60 lbs</div>
+                        <button class="log-button" onclick="logExercise('Lat Pulldown')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Shoulder Press Machine</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Start: 20-35 lbs</div>
+                        <button class="log-button" onclick="logExercise('Shoulder Press')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Lateral Raise Machine</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Start: 10-20 lbs</div>
+                        <button class="log-button" onclick="logExercise('Lateral Raise')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Bicep Curls</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Start: 15-25 lbs</div>
+                        <button class="log-button" onclick="logExercise('Bicep Curls')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Tricep Pushdowns</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Start: 30-50 lbs</div>
+                        <button class="log-button" onclick="logExercise('Tricep Pushdowns')">LOG</button>
+                    </div>
+                </div>
+
+                <div class="workout-card">
+                    <div class="workout-title">🦵 Tuesday - Lower Body + Cardio</div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Leg Press (Horizontal)</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Start: 80-120 lbs</div>
+                        <button class="log-button" onclick="logExercise('Leg Press')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Leg Extension</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Start: 30-50 lbs</div>
+                        <button class="log-button" onclick="logExercise('Leg Extension')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Leg Curls</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Start: 25-40 lbs</div>
+                        <button class="log-button" onclick="logExercise('Leg Curls')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Sit-to-Stand</div>
+                        <div class="exercise-details">3 sets × 10-15 reps<br>Body weight</div>
+                        <button class="log-button" onclick="logExercise('Sit to Stand')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Calf Raises</div>
+                        <div class="exercise-details">2-3 sets × 12-15 reps<br>Body weight</div>
+                        <button class="log-button" onclick="logExercise('Calf Raises')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Pallof Press</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Start: 20-30 lbs</div>
+                        <button class="log-button" onclick="logExercise('Pallof Press')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Cardio</div>
+                        <div class="exercise-details">15 minutes<br>Low intensity</div>
+                        <button class="log-button" onclick="logExercise('Cardio')">LOG</button>
+                    </div>
+                </div>
+
+                <div class="workout-card">
+                    <div class="workout-title">💪 Thursday - Upper Body Focus</div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Machine High Row</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Start: 40-60 lbs</div>
+                        <button class="log-button" onclick="logExercise('High Row')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Face Pulls</div>
+                        <div class="exercise-details">2-3 sets × 12-15 reps<br>Start: 15-25 lbs</div>
+                        <button class="log-button" onclick="logExercise('Face Pulls')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Chest Press Machine</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Progress from Monday</div>
+                        <button class="log-button" onclick="logExercise('Chest Press Thu')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Lat Pulldown</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Wider grip variation</div>
+                        <button class="log-button" onclick="logExercise('Lat Pulldown Thu')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Shoulder Press Machine</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Same as Monday</div>
+                        <button class="log-button" onclick="logExercise('Shoulder Press Thu')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Bicep Curls</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Hammer curl variation</div>
+                        <button class="log-button" onclick="logExercise('Bicep Curls Thu')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Tricep Pushdowns</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Different angle</div>
+                        <button class="log-button" onclick="logExercise('Tricep Pushdowns Thu')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Dead Bug</div>
+                        <div class="exercise-details">2-3 sets × 8-10 each<br>Slow, controlled</div>
+                        <button class="log-button" onclick="logExercise('Dead Bug')">LOG</button>
+                    </div>
+                </div>
+
+                <div class="workout-card">
+                    <div class="workout-title">🏃 Friday - Lower Body + Cardio</div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Leg Press (Horizontal)</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Same setup Tuesday</div>
+                        <button class="log-button" onclick="logExercise('Leg Press Fri')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Leg Extension</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Same as Tuesday</div>
+                        <button class="log-button" onclick="logExercise('Leg Extension Fri')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Leg Curls</div>
+                        <div class="exercise-details">2-3 sets × 10-12 reps<br>Same as Tuesday</div>
+                        <button class="log-button" onclick="logExercise('Leg Curls Fri')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Step-Ups</div>
+                        <div class="exercise-details">3 sets × 10-15 each<br>6-8 inch step</div>
+                        <button class="log-button" onclick="logExercise('Step Ups')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Calf Raises</div>
+                        <div class="exercise-details">2-3 sets × 12-15 reps<br>Body weight</div>
+                        <button class="log-button" onclick="logExercise('Calf Raises Fri')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Modified Plank</div>
+                        <div class="exercise-details">2-3 sets × 20-30 sec<br>Modified/knees</div>
+                        <button class="log-button" onclick="logExercise('Plank')">LOG</button>
+                    </div>
+                    <div class="exercise-item">
+                        <div class="exercise-name">Cardio</div>
+                        <div class="exercise-details">15 minutes<br>Moderate pace</div>
+                        <button class="log-button" onclick="logExercise('Cardio Fri')">LOG</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Log Tab -->
+            <div id="log" class="tab-content" style="display:none;">
+                <h3 style="margin-bottom: 20px; color: #333;">📝 Log Your Workout</h3>
+                <div class="input-group">
+                    <input type="text" id="exercise-name" placeholder="Exercise Name" readonly>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="weight-used" placeholder="Weight Used (lbs)" inputmode="numeric">
+                </div>
+                <div class="input-group">
+                    <input type="number" id="reps-completed" placeholder="Reps Completed" inputmode="numeric">
+                </div>
+                <div class="input-group">
+                    <input type="number" id="sets-completed" placeholder="Sets Completed" inputmode="numeric">
+                </div>
+                <div class="input-group">
+                    <input type="text" id="notes" placeholder="Notes (optional)">
+                </div>
+                <button class="save-btn" onclick="saveWorkout()">💾 Save Workout</button>
+
+                <div class="progress-section">
+                    <h4 style="color: #333; margin-bottom: 15px;">📊 Today's Completed Exercises</h4>
+                    <div id="todays-log"></div>
+                </div>
+            </div>
+
+            <!-- Progress Tab -->
+            <div id="progress" class="tab-content" style="display:none;">
+                <div class="week-indicator">📅 Week 1-2: Foundation Phase</div>
+                <div class="progress-item">
+                    <span><strong>Goal:</strong> Master movements, 50-60% effort</span>
+                    <span style="color: #28a745;">✓</span>
+                </div>
+
+                <div class="week-indicator">📈 Week 3-6: Building Phase</div>
+                <div class="progress-item">
+                    <span><strong>Goal:</strong> 70-75% effort, progressive loading</span>
+                    <span style="color: #667eea;">Current</span>
+                </div>
+
+                <div class="week-indicator">🔥 Week 7-12: Strength Phase</div>
+                <div class="progress-item">
+                    <span><strong>Goal:</strong> 75-85% effort, maximum gains</span>
+                    <span style="color: #6c757d;">Future</span>
+                </div>
+
+                <div class="progress-section">
+                    <h4 style="color: #333; margin-bottom: 15px;">📈 Exercise History & Progress</h4>
+                    <div id="exercise-history"></div>
+                </div>
+            </div>
+
+            <!-- Safety Tab -->
+            <div id="safety" class="tab-content" style="display:none;">
+                <div class="safety-alert">
+                    <div class="safety-title">🦴 Shoulder Safety Protocol</div>
+                    <div class="safety-text">Never force range of motion beyond comfort. Start with machines for better control. Completely avoid behind-neck movements.</div>
+                </div>
+
+                <div class="safety-alert">
+                    <div class="safety-title">⚡ Energy Management Guidelines</div>
+                    <div class="safety-text">Always start with 5-minute warm-up walk. Stop immediately if unusual fatigue or shortness of breath occurs. Adjust intensity based on daily energy levels.</div>
+                </div>
+
+                <div class="safety-alert">
+                    <div class="safety-title">🎯 Cancer Survivor Considerations</div>
+                    <div class="safety-text">Maintain consistent hydration throughout workouts. Listen to your body - variable energy levels are normal. Progressive loading is more important than rushing to heavy weights.</div>
+                </div>
+
+                <div class="safety-alert">
+                    <div class="safety-title">🦵 Hip & Back Protection</div>
+                    <div class="safety-text">Use machines with back support whenever possible. Avoid deep knee bends beyond 90 degrees. Focus on controlled movements rather than speed.</div>
+                </div>
+
+                <h4 style="color: #333; margin: 25px 0 15px 0;">🎥 Exercise Video Demonstrations</h4>
+                <div class="exercise-item">
+                    <span><strong>Chest Press Machine</strong></span>
+                    <a href="https://www.youtube.com/watch?v=n8TOta_pfr4" class="video-link" target="_blank">📹 Watch Video</a>
+                </div>
+                <div class="exercise-item">
+                    <span><strong>Seated Cable Row</strong></span>
+                    <a href="https://www.youtube.com/watch?v=xQNrFHEMhI4" class="video-link" target="_blank">📹 Watch Video</a>
+                </div>
+                <div class="exercise-item">
+                    <span><strong>Tricep Pushdowns</strong></span>
+                    <a href="https://www.youtube.com/watch?v=8WL0m0vLAPo" class="video-link" target="_blank">📹 Watch Video</a>
+                </div>
+                <div class="exercise-item">
+                    <span><strong>Leg Press</strong></span>
+                    <a href="https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/leg-press/vid-20084684" class="video-link" target="_blank">📹 Watch Video</a>
+                </div>
+                <div class="exercise-item">
+                    <span><strong>Step-Ups</strong></span>
+                    <a href="https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/step-up/vid-20084661" class="video-link" target="_blank">📹 Watch Video</a>
+                </div>
+                <div class="exercise-item">
+                    <span><strong>Pallof Press</strong></span>
+                    <a href="https://www.puregym.com/exercises/abs/pallof-press/" class="video-link" target="_blank">📖 Read Guide</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Install Banner -->
+    <div id="install-banner" class="install-banner">
+        <span>📱 Install 72 & Strong as an app</span>
+        <button class="install-btn" onclick="installApp()">Install Now</button>
+        <button class="install-btn" onclick="dismissInstall()" style="background: transparent; color: white;">Later</button>
+    </div>
+
+    <script>
+        let currentExercise = '';
+        let deferredPrompt;
+
+        // PWA Install functionality
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            showInstallBanner();
+        });
+
+        function showInstallBanner() {
+            document.getElementById('install-banner').style.display = 'block';
+        }
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted the install prompt');
+                    }
+                    deferredPrompt = null;
+                    dismissInstall();
+                });
+            }
+        }
+
+        function dismissInstall() {
+            document.getElementById('install-banner').style.display = 'none';
+        }
+
+        // Service Worker registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                const swCode = `
+                    const CACHE_NAME = '72-strong-v1';
+                    const urlsToCache = ['/'];
+
+                    self.addEventListener('install', (event) => {
+                        event.waitUntil(
+                            caches.open(CACHE_NAME)
+                                .then((cache) => cache.addAll(urlsToCache))
+                        );
+                    });
+
+                    self.addEventListener('fetch', (event) => {
+                        event.respondWith(
+                            caches.match(event.request)
+                                .then((response) => {
+                                    return response || fetch(event.request);
+                                })
+                        );
+                    });
+                `;
+
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(swBlob);
+
+                navigator.serviceWorker.register(swUrl)
+                    .then((registration) => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch((registrationError) => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.style.display = 'none';
+            });
+
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab content
+            document.getElementById(tabName).style.display = 'block';
+
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        function logExercise(exerciseName) {
+            currentExercise = exerciseName;
+            document.getElementById('exercise-name').value = exerciseName;
+
+            // Get previous weight for this exercise
+            const workouts = JSON.parse(localStorage.getItem('workouts')) || [];
+            const previousWorkouts = workouts.filter(w => w.exercise === exerciseName);
+            if (previousWorkouts.length > 0) {
+                const latest = previousWorkouts.sort((a, b) => b.timestamp - a.timestamp)[0];
+                document.getElementById('weight-used').placeholder = `Last used: ${latest.weight} lbs`;
+                document.getElementById('reps-completed').placeholder = `Last reps: ${latest.reps}`;
+            }
+
+            // Switch to log tab
+            showTab('log');
+            document.querySelectorAll('.tab')[1].classList.add('active');
+
+            // Focus on weight input
+            setTimeout(() => {
+                document.getElementById('weight-used').focus();
+            }, 300);
+        }
+
+        function saveWorkout() {
+            const exercise = document.getElementById('exercise-name').value;
+            const weight = document.getElementById('weight-used').value;
+            const reps = document.getElementById('reps-completed').value;
+            const sets = document.getElementById('sets-completed').value;
+            const notes = document.getElementById('notes').value;
+
+            if (!exercise || !weight || !reps || !sets) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            // Get existing workouts from localStorage
+            let workouts = JSON.parse(localStorage.getItem('workouts')) || [];
+
+            // Add new workout
+            const workout = {
+                date: new Date().toISOString().split('T')[0],
+                exercise: exercise,
+                weight: parseInt(weight),
+                reps: parseInt(reps),
+                sets: parseInt(sets),
+                notes: notes,
+                timestamp: new Date().getTime()
+            };
+
+            workouts.push(workout);
+            localStorage.setItem('workouts', JSON.stringify(workouts));
+
+            // Clear form
+            document.getElementById('weight-used').value = '';
+            document.getElementById('reps-completed').value = '';
+            document.getElementById('sets-completed').value = '';
+            document.getElementById('notes').value = '';
+
+            // Reset placeholders
+            document.getElementById('weight-used').placeholder = 'Weight Used (lbs)';
+            document.getElementById('reps-completed').placeholder = 'Reps Completed';
+
+            // Update displays
+            updateTodaysLog();
+            updateExerciseHistory();
+
+            // Show success feedback
+            const btn = document.querySelector('.save-btn');
+            const originalText = btn.textContent;
+            btn.textContent = '✅ Saved!';
+            btn.style.background = '#28a745';
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = '#28a745';
+            }, 2000);
+
+            // Haptic feedback if available
+            if ('vibrate' in navigator) {
+                navigator.vibrate(100);
+            }
+        }
+
+        function updateTodaysLog() {
+            const workouts = JSON.parse(localStorage.getItem('workouts')) || [];
+            const today = new Date().toISOString().split('T')[0];
+            const todaysWorkouts = workouts.filter(w => w.date === today).sort((a, b) => b.timestamp - a.timestamp);
+
+            const container = document.getElementById('todays-log');
+            container.innerHTML = '';
+
+            if (todaysWorkouts.length === 0) {
+                container.innerHTML = '<div class="progress-item"><span style="color: #6c757d; font-style: italic;">No exercises logged today</span></div>';
+                return;
+            }
+
+            todaysWorkouts.forEach(workout => {
+                const item = document.createElement('div');
+                item.className = 'progress-item';
+                item.innerHTML = `
+                    <span><strong>${workout.exercise}</strong><br>
+                    <small style="color: #666;">${workout.notes || 'No notes'}</small></span>
+                    <span style="font-weight: 600; color: #28a745;">${workout.weight}lbs × ${workout.reps} × ${workout.sets}</span>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function updateExerciseHistory() {
+            const workouts = JSON.parse(localStorage.getItem('workouts')) || [];
+            const container = document.getElementById('exercise-history');
+            container.innerHTML = '';
+
+            if (workouts.length === 0) {
+                container.innerHTML = '<div class="progress-item"><span style="color: #6c757d; font-style: italic;">No exercise history yet</span></div>';
+                return;
+            }
+
+            // Group by exercise and show latest and progress
+            const exerciseGroups = {};
+            workouts.forEach(workout => {
+                if (!exerciseGroups[workout.exercise]) {
+                    exerciseGroups[workout.exercise] = [];
+                }
+                exerciseGroups[workout.exercise].push(workout);
+            });
+
+            Object.keys(exerciseGroups).forEach(exercise => {
+                const exerciseWorkouts = exerciseGroups[exercise].sort((a, b) => b.timestamp - a.timestamp);
+                const latest = exerciseWorkouts[0];
+                const first = exerciseWorkouts[exerciseWorkouts.length - 1];
+
+                let progressIndicator = '';
+                if (exerciseWorkouts.length > 1 && latest.weight > first.weight) {
+                    progressIndicator = ` <span style="color: #28a745;">📈 +${latest.weight - first.weight}lbs</span>`;
+                }
+
+                const item = document.createElement('div');
+                item.className = 'progress-item';
+                item.innerHTML = `
+                    <span><strong>${exercise}</strong><br>
+                    <small style="color: #666;">Sessions: ${exerciseWorkouts.length}</small></span>
+                    <span style="font-weight: 600;">Latest: ${latest.weight}lbs × ${latest.reps}${progressIndicator}</span>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTodaysLog();
+            updateExerciseHistory();
+
+            // Show install prompt after 30 seconds if not already installed
+            setTimeout(() => {
+                if (!window.matchMedia('(display-mode: standalone)').matches && !document.getElementById('install-banner').style.display) {
+                    showInstallBanner();
+                }
+            }, 30000);
+        });
+
+        // Prevent zoom on input focus (iOS Safari)
+        document.addEventListener('touchstart', function() {}, true);
+    </script>
+</body>
+</html>
